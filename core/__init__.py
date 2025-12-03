@@ -1,2 +1,2 @@
-from . import config_loader
+from . import config
 from . import pelican_client
