@@ -1,30 +1,33 @@
 import requests
 
 class PelicanClient:
-    def __init__(self, fqdn, api_token, servers):
+    def __init__(self, fqdn, api_token, server_uuids):
         self.fqdn = fqdn
-        self.servers = servers
+        # server_ids is a dictionnary that associates a server name (key defined in config) to a pelican server uuid
+        self.server_ids = server_uuids
         self.api_token = api_token
 
-    def send_power_action(self, server_id, power_action):
-        if server_id in self.servers:
+    def get_server_uuid_from_name(self, server_name):
+        return self.server_ids.get(server_name, None)
+
+    async def send_power_action(self, server_name, power_action):
+        uuid = self.get_server_uuid_from_name(server_name)
+        if not uuid is None :
             body = {"signal": power_action}
             headers = {'Accept': 'application/json', 'Authorization': f"Bearer {self.api_token}", 'Content-Type': 'application/json'}
-            r = requests.post(f"https://{self.fqdn}/api/client/servers/{server_id}/power", params=body, headers=headers)
-            if r.status_code == 204:
-                return True
-            else:
-                print(f"Error while starting server {server_id}. Request details :\n{r.text}")
-                return False
+            r = requests.post(f"https://{self.fqdn}/api/client/servers/{self.server_ids[server_name]}/power", params=body, headers=headers)
+            print(r)
+            if not r.status_code == 204:
+                print(f"Error while starting server {server_name}. Request details :\n{r.text}")
+                print(f"Headers = {headers}\nBody = {body}")
         else:
-            print(f"Error : no server {server_id} in configured servers")
-            return False
+            print(f"Error : no server {server_name} in configured servers")
 
-    def start_server(self, server_id):
-        self.send_power_action(server_id, "start")
+    async def start_server(self, server_name):
+        await self.send_power_action(server_name, "start")
 
-    def stop_server(self, server_id):
-        self.send_power_action(server_id, "stop")
+    async def stop_server(self, server_name):
+        await self.send_power_action(server_name, "stop")
 
-    def restart_server(self, server_id):
-        self.send_power_action(server_id, "restart")
+    async def restart_server(self, server_name):
+        await self.send_power_action(server_name, "restart")

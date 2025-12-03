@@ -28,7 +28,6 @@ class Config:
         if self.config is None:
             print(f"Error while parsing config file at path : {path}")
 
-        print(self.config)
 
     def get_config(self):
         return self.config
@@ -45,11 +44,13 @@ class Config:
     def get_discord_channel_id_list(self):
         return self.config["discord"]["channels"].keys()
 
+    def get_server_name_from_discord_channel(self, channel_id):
+        return self.config["discord"]["channels"][channel_id]
 
-    def get_pelican_uuid_from_discord_channel(self, channel_id):
-        server = self.config["discord"]["channels"][channel_id]
-        return self.config["servers"][server]["pelican_uuid"]
+    def get_server_list(self):
+        return self.config["servers"].keys()
 
-
+    def get_pelican_uuid_from_server_name(self, server_name):
+        return self.config["servers"][server_name]["pelican_uuid"]
 
 
