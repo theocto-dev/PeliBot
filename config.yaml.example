@@ -1,0 +1,23 @@
+pelican:
+  # The FQDN of the Pelican panel
+  domain_name: "pelican.example.com"
+  # Your Pelican client API token. This can either be an environment variable or a string.
+  token: ${PELICAN_TOKEN}
+
+servers:
+  server-name-1:
+    # The UUID of the server in Pelican. Can either be long or short UUID.
+    pelican_uuid: <pelican-uuid>
+
+  server-name-2:
+    # The UUID of the server in Pelican. Can either be long or short UUID.
+    pelican_uuid: <pelican-uuid>
+
+discord:
+  # Your discord bot token. This can either be an environment variable or a string.
+  token: ${DISCORD_TOKEN}
+
+  # mapping between discord channel id → associated server name
+  channels:
+    "<channel_id_1>": "server-name-1"
+    "<channel_id_2>": "server-name-2"
