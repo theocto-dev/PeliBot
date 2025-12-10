@@ -18,8 +18,8 @@ class Main:
 
     def init_discord_bot(self):
         # Initialize Discord Actions Handler
-        channel_server_mapping = {channel: self.config.get_server_name_from_discord_channel(channel) for channel in self.config.get_discord_channel_id_list()}
-        discord_handler = discord_bot.discord_handler.DiscordHandler(self.pelican_client, channel_server_mapping)
+        channel_config = self.config.get_discord_channels_info()
+        discord_handler = discord_bot.discord_handler.DiscordHandler(self.pelican_client, channel_config)
 
         # Initialize and return Discord Client
         return discord_bot.discord_client.DiscordClient(discord_handler)

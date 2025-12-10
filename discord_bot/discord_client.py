@@ -1,5 +1,6 @@
 import discord
 
+from core.action_errors import ConfigError, ActionPermissionError, ActionCommunicationError
 
 
 class DiscordClient(discord.Client):
@@ -15,11 +16,25 @@ class DiscordClient(discord.Client):
         print(f'Message from {message.author}: {message.content}')
         keyword = message.content.strip()
 
-        if keyword == "start":
-            await self.handler.start_server(str(message.channel.id))
-        elif keyword == "stop":
-            await self.handler.stop_server(str(message.channel.id))
-        elif keyword == "restart":
-            await self.handler.restart_server(str(message.channel.id))
+        try:
+            if keyword == "start":
+                await self.handler.start_server(str(message.channel.id))
+                await message.channel.send(content="Starting server...")
+            elif keyword == "stop":
+                await self.handler.stop_server(str(message.channel.id))
+                await message.channel.send(content="Stopping server...")
+            elif keyword == "restart":
+                await self.handler.restart_server(str(message.channel.id))
+                await message.channel.send(content="Restarting server...")
+            elif keyword == "kill":
+                await self.handler.kill_server(str(message.channel.id))
+                await message.channel.send(content="Killing server...")
 
-
+        except ActionPermissionError:
+            await message.channel.send(content="This action is not authorized within this channel.")
+        except ActionCommunicationError:
+            await message.channel.send(content="Error while making request. Please retry or contact the admin.")
+        except ConfigError:
+            await message.channel.send(content="The bot seems to be misconfigured. Please contact the admin.")
+        except Exception:
+            await message.channel.send(content="Unknown error. Please contact the admin.")

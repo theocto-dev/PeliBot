@@ -45,12 +45,18 @@ class Config:
         return self.config["discord"]["channels"].keys()
 
     def get_server_name_from_discord_channel(self, channel_id):
-        return self.config["discord"]["channels"][channel_id]
+        return self.config["discord"]["channels"][channel_id]["server_name"]
+
+    def get_discord_channels_info(self):
+        return self.config["discord"]["channels"]
 
     def get_server_list(self):
         return self.config["servers"].keys()
 
     def get_pelican_uuid_from_server_name(self, server_name):
         return self.config["servers"][server_name]["pelican_uuid"]
+
+    def get_discord_channel_permission(self, channel_id):
+        return self.config["discord"]["channels"][channel_id]["permissions"].split()
 
 
