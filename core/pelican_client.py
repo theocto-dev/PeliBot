@@ -1,5 +1,8 @@
 import requests
 
+from core.action_errors import ActionCommunicationError, ConfigError
+
+
 class PelicanClient:
     def __init__(self, fqdn, api_token, server_uuids):
         self.fqdn = fqdn
@@ -16,12 +19,11 @@ class PelicanClient:
             body = {"signal": power_action}
             headers = {'Accept': 'application/json', 'Authorization': f"Bearer {self.api_token}", 'Content-Type': 'application/json'}
             r = requests.post(f"https://{self.fqdn}/api/client/servers/{self.server_ids[server_name]}/power", params=body, headers=headers)
-            print(r)
+
             if not r.status_code == 204:
-                print(f"Error while starting server {server_name}. Request details :\n{r.text}")
-                print(f"Headers = {headers}\nBody = {body}")
+                raise ActionCommunicationError(f"Error while starting server {server_name}. Request details :\n{r.text}")
         else:
-            print(f"Error : no server {server_name} in configured servers")
+            raise ConfigError(f"Error : no server {server_name} in configured servers")
 
     async def start_server(self, server_name):
         await self.send_power_action(server_name, "start")
@@ -31,3 +33,6 @@ class PelicanClient:
 
     async def restart_server(self, server_name):
         await self.send_power_action(server_name, "restart")
+
+    async def kill_server(self, server_name):
+        await self.send_power_action(server_name, "kill")
