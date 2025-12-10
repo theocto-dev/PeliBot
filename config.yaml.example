@@ -19,5 +19,11 @@ discord:
 
   # mapping between discord channel id → associated server name
   channels:
-    "<channel_id_1>": "server-name-1"
-    "<channel_id_2>": "server-name-2"
+    "<channel_id_1>":
+      server_name: "server-name-1"
+      # List of permissions, separated by comma [start|stop|restart|kill]
+      permissions: "start,stop,restart"
+    "<channel_id_2>":
+      server_name: "server-name-2"
+      # List of permissions, separated by comma [start|stop|restart|kill]
+      permissions: "start,stop,restart"
