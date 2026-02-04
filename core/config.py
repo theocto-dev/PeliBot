@@ -2,6 +2,9 @@ import yaml
 import re
 from yaml import SafeLoader
 import os
+from cerberus import Validator
+from core.action_errors import ConfigError
+
 
 class EnvVarLoader(SafeLoader):
     def __init__(self, stream):
@@ -19,15 +22,108 @@ class EnvVarLoader(SafeLoader):
         return value
 
 
+def split_permissions(value):
+    if isinstance(value, str):
+        return [p.strip() for p in value.split(",") if p.strip()]
+    return value
+
+
+class ConfigValidator(Validator):
+
+    def _check_with_server_exists(self, field, value):
+        """
+        Checks that the referenced server exists in the 'servers' section.
+        """
+        servers = self.root_document.get("servers", {})
+        if value not in servers.keys():
+            self._error(field, f"Referenced server '{value}' does not exist in 'servers'")
+
+
 class Config:
+
+    SCHEMA = {
+        'pelican': {
+            'type': 'dict',
+            'required': True,
+            'schema': {
+                'domain_name': {
+                    'type': 'string',
+                    'required': True,
+                    'empty': False
+                },
+                'token': {
+                    'type': 'string',
+                    'required': True,
+                    'empty': False
+                }
+            }
+        },
+        'servers': {
+            'type': 'dict',
+            'required': True,
+            'keysrules': {'type': 'string'},
+            'valuesrules': {
+                'type': 'dict',
+                'schema': {
+                    'pelican_uuid': {
+                        'type': 'string',
+                        'required': True,
+                        'empty': False
+                    }
+                }
+            }
+        },
+        'discord': {
+            'type': 'dict',
+            'schema': {
+                'token': {
+                    'type': 'string',
+                    'required': True,
+                    'empty': False
+                },
+                'channels': {
+                    'type': 'dict',
+                    'required': True,
+                    'keysrules': {'type': 'string', 'regex': '^[0-9]+$'},
+                    'valuesrules': {
+                        'type': 'dict',
+                        'schema': {
+                            'server_name': {
+                                'type': 'string',
+                                'check_with': 'server_exists',
+                                'required': True
+                            },
+                            'permissions': {
+                                'type': 'list',
+                                'required': True,
+                                'minlength': 1,
+                                'coerce': split_permissions,
+                                'schema': {
+                                    'type': 'string',
+                                    'allowed': ['start', 'stop', 'restart', 'kill']
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     def __init__(self, path):
         self.config = None
         with open(path, "r") as conf_file:
+            # Configuation loading
             self.config = yaml.load(conf_file, Loader=EnvVarLoader)
 
         if self.config is None:
-            print(f"Error while parsing config file at path : {path}")
+            raise ConfigError(f"Error while parsing config file at path : {path}")
 
+        # Configuartion validation
+        v = ConfigValidator(self.SCHEMA)
+        #v.schema = self.SCHEMA
+        if not v.validate(self.config):
+            raise ConfigError(f"Validation errors in config file :\n{v.errors}")
 
     def get_config(self):
         return self.config
@@ -57,6 +153,6 @@ class Config:
         return self.config["servers"][server_name]["pelican_uuid"]
 
     def get_discord_channel_permission(self, channel_id):
-        return self.config["discord"]["channels"][channel_id]["permissions"].split()
+        return split_permissions(self.config["discord"]["channels"][channel_id]["permissions"])
 
 
