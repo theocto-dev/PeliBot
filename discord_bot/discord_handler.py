@@ -8,7 +8,6 @@ class DiscordHandler:
         self.channels_config = channels_config
 
     def action_authorized(self, channel_id, action):
-        print(self.channels_config[channel_id]['permissions'].split(','))
         return action in self.channels_config[channel_id]['permissions'].split(',')
 
     async def start_server(self, channel_id):

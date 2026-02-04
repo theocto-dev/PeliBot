@@ -22,7 +22,7 @@ class Main:
         discord_handler = discord_bot.discord_handler.DiscordHandler(self.pelican_client, channel_config)
 
         # Initialize and return Discord Client
-        return discord_bot.discord_client.DiscordClient(discord_handler)
+        return discord_bot.discord_client.DiscordClient(discord_handler, self.config.get_discord_channel_id_list())
 
     def run_discord_bot(self):
         self.discord_client.run(self.config.get_discord_token())
