@@ -135,8 +135,6 @@ DISCORD_TOKEN=<discord-bot-token>
 
 ## Project Status
 
-Current version: **0.1.0**
-
 The bot is functional and can be used in production for simple server management workflows.
 
 The project is currently focused on consolidating its internal architecture and developer experience. Planned improvements include:
